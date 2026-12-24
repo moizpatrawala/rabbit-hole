@@ -1,0 +1,23 @@
+# Unpacks site.zip and puts it on GitHub Pages whenever a new one is uploaded.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: [site.zip, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.live.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir site && unzip -q site.zip -d site && test -f site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: live
+        uses: actions/deploy-pages@v5
